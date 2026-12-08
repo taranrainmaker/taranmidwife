@@ -4,6 +4,7 @@ class ApiException implements Exception {
     required this.message,
     this.code,
     this.fieldErrors = const {},
+    this.missing = const [],
   });
 
   factory ApiException.fromResponse(int status, Map<String, dynamic> data) {
@@ -18,11 +19,13 @@ class ApiException implements Exception {
     }
     final message = data['message'];
     final code = data['code'];
+    final rawMissing = data['missing'];
     return ApiException(
       status: status,
       code: code is String ? code : null,
       message: message is String && message.isNotEmpty ? message : _fallback(status),
       fieldErrors: errors,
+      missing: rawMissing is List ? rawMissing.map((e) => '$e').toList() : const [],
     );
   }
 
@@ -30,6 +33,9 @@ class ApiException implements Exception {
   final String message;
   final String? code;
   final Map<String, List<String>> fieldErrors;
+
+  /// Daftar kolom/dokumen yang kurang (mis. kode INCOMPLETE_PROFILE dari server).
+  final List<String> missing;
 
   bool get isNetwork => status == 0;
 

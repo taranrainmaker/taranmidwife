@@ -41,6 +41,19 @@ class AuthController extends ChangeNotifier {
     }
   }
 
+  /// Mengambil ulang data pengguna (mis. status verifikasi mitra berubah).
+  /// Galat jaringan diabaikan: data lama tetap dipakai.
+  Future<void> refreshUser() async {
+    if (_status != AuthStatus.signedIn) return;
+    try {
+      final r = await api.send('GET', '/me');
+      _user = UserInfo.fromJson(r['user'] as Map<String, dynamic>);
+      notifyListeners();
+    } on ApiException {
+      // dibiarkan
+    }
+  }
+
   Future<void> login({required String email, required String password}) async {
     final r = await api.send(
       'POST',

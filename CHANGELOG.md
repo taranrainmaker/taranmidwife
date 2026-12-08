@@ -7,6 +7,8 @@ The project is currently in active pre-release development.
 ## Unreleased
 
 ### Added
+- Aplikasi mitra: pendaftaran mitra, data profesi, unggah dokumen verifikasi (multipart), pengaturan layanan, wilayah, jadwal, dan titik layanan, pengajuan verifikasi, serta tampilan catatan peninjau.
+- `taran_core`: `ApiClient.upload`, `PartnerApi`, model profil dan penawaran mitra.
 - Open-source project documentation foundation.
 - MIT License.
 - Contribution guidelines.

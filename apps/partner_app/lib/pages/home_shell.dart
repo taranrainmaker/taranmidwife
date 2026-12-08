@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:taran_core/taran_core.dart';
+
+import '../booking_actions.dart';
 
 import 'profile_tab.dart';
 import 'tasks_tab.dart';
@@ -11,7 +15,15 @@ class HomeShell extends StatefulWidget {
 }
 
 class _HomeShellState extends State<HomeShell> {
-  int _index = 0;
+  late int _index;
+
+  @override
+  void initState() {
+    super.initState();
+    // Mitra yang belum aktif dibawa langsung ke tab Akun untuk melengkapi data.
+    final status = context.read<AuthController>().user?.verificationStatus;
+    _index = isPartnerActive(status) ? 0 : 1;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +43,7 @@ class _HomeShellState extends State<HomeShell> {
           NavigationDestination(
             icon: Icon(Icons.person_outline),
             selectedIcon: Icon(Icons.person),
-            label: 'Profil',
+            label: 'Akun',
           ),
         ],
       ),

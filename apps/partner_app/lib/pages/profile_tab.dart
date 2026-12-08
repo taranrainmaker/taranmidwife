@@ -3,6 +3,14 @@ import 'package:provider/provider.dart';
 import 'package:taran_core/taran_core.dart';
 
 import '../booking_actions.dart';
+import '../onboarding/offerings_page.dart';
+import '../onboarding/onboarding_page.dart';
+
+Future<void> _openAndRefresh(BuildContext context, Widget page) async {
+  final auth = context.read<AuthController>();
+  await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+  await auth.refreshUser();
+}
 
 class ProfileTab extends StatelessWidget {
   const ProfileTab({super.key});
@@ -22,7 +30,20 @@ class ProfileTab extends StatelessWidget {
         ListTile(
           leading: Icon(active ? Icons.verified_outlined : Icons.pending_outlined),
           title: const Text('Status akun mitra'),
-          subtitle: Text(active ? 'Aktif' : '${user?.verificationStatus ?? 'Belum diverifikasi'}'),
+          subtitle: Text(partnerStatusLabel(user?.verificationStatus)),
+        ),
+        ListTile(
+          leading: const Icon(Icons.fact_check_outlined),
+          title: const Text('Kelengkapan dan verifikasi'),
+          subtitle: const Text('Data profesi, dokumen, pengajuan'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => _openAndRefresh(context, const OnboardingPage()),
+        ),
+        ListTile(
+          leading: const Icon(Icons.event_available_outlined),
+          title: const Text('Layanan, wilayah, dan jadwal'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => _openAndRefresh(context, const OfferingsPage()),
         ),
         const SizedBox(height: 16),
         OutlinedButton(

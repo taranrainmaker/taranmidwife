@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:taran_core/taran_core.dart';
 
 import '../booking_actions.dart';
+import '../onboarding/onboarding_page.dart';
 import '../widgets/retry_view.dart';
 
 class TasksTab extends StatefulWidget {
@@ -71,9 +72,25 @@ class _TasksTabState extends State<TasksTab> {
               color: Theme.of(context).colorScheme.errorContainer,
               child: Padding(
                 padding: const EdgeInsets.all(12),
-                child: Text(
-                  'Akun mitra Anda belum aktif (${user?.verificationStatus ?? 'belum diverifikasi'}). '
-                  'Anda belum dapat menerima atau memulai tugas.',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Akun mitra Anda belum aktif (${partnerStatusLabel(user?.verificationStatus)}). '
+                      'Anda belum dapat menerima atau memulai tugas.',
+                    ),
+                    const SizedBox(height: 8),
+                    OutlinedButton(
+                      onPressed: () async {
+                        final auth = context.read<AuthController>();
+                        await Navigator.of(context).push(
+                          MaterialPageRoute<void>(builder: (_) => const OnboardingPage()),
+                        );
+                        await auth.refreshUser();
+                      },
+                      child: const Text('Lengkapi akun'),
+                    ),
+                  ],
                 ),
               ),
             ),

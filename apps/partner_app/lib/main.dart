@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import 'package:taran_core/taran_core.dart';
 
 import 'config.dart';
+import 'onboarding/document_picker.dart';
+import 'onboarding/file_picker_document_picker.dart';
 import 'pages/auth_page.dart';
 import 'pages/home_shell.dart';
 
@@ -24,6 +26,8 @@ class PartnerApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         Provider<ApiClient>.value(value: api),
+        Provider<PartnerApi>.value(value: PartnerApi(api)),
+        Provider<DocumentPicker>.value(value: const FilePickerDocumentPicker()),
         ChangeNotifierProvider<AuthController>.value(value: auth),
       ],
       child: MaterialApp(

@@ -37,17 +37,43 @@ class ApiClient {
     final h = <String, String>{'Accept': 'application/json'};
     if (body != null) h['Content-Type'] = 'application/json';
     if (headers != null) h.addAll(headers);
-    if (auth) {
-      final token = await tokens.read();
-      if (token != null && token.isNotEmpty) h['Authorization'] = 'Bearer $token';
-    }
+    if (auth) await _addToken(h);
     final request = http.Request(method, _uri(path, query));
     request.headers.addAll(h);
     if (body != null) request.body = jsonEncode(body);
+    return _execute(request, auth: auth, timeout: const Duration(seconds: 20));
+  }
 
+  /// Mengunggah satu berkas (multipart/form-data) dengan token pengguna.
+  /// Batas waktu lebih panjang karena berkas bisa sampai beberapa MB.
+  Future<JsonMap> upload(
+    String path, {
+    required String fileField,
+    required List<int> bytes,
+    required String filename,
+    Map<String, String> fields = const {},
+  }) async {
+    final request = http.MultipartRequest('POST', _uri(path, null));
+    request.headers['Accept'] = 'application/json';
+    await _addToken(request.headers);
+    request.fields.addAll(fields);
+    request.files.add(http.MultipartFile.fromBytes(fileField, bytes, filename: filename));
+    return _execute(request, auth: true, timeout: const Duration(seconds: 90));
+  }
+
+  Future<void> _addToken(Map<String, String> headers) async {
+    final token = await tokens.read();
+    if (token != null && token.isNotEmpty) headers['Authorization'] = 'Bearer $token';
+  }
+
+  Future<JsonMap> _execute(
+    http.BaseRequest request, {
+    required bool auth,
+    required Duration timeout,
+  }) async {
     final http.Response res;
     try {
-      final streamed = await _http.send(request).timeout(const Duration(seconds: 20));
+      final streamed = await _http.send(request).timeout(timeout);
       res = await http.Response.fromStream(streamed);
     } catch (_) {
       throw const ApiException(

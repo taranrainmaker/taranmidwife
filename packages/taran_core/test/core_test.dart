@@ -103,4 +103,94 @@ void main() {
     expect(bookingStatusInfo('CONFIRMED').label, 'Dikonfirmasi');
     expect(cancellableStatuses.contains('COMPLETED'), isFalse);
   });
+
+  test('unggah berkas memakai multipart dengan token dan kolom type', () async {
+    final tokens = MemoryTokenStore();
+    await tokens.write('tok');
+    late http.BaseRequest seen;
+    late String body;
+    final client = MockClient((req) async {
+      seen = req;
+      body = req.body;
+      return http.Response('{"data":{"type":"SIP"}}', 201, headers: _json);
+    });
+    final api = ApiClient(baseUrl: 'https://x.test/api/v1', tokens: tokens, httpClient: client);
+    await PartnerApi(api).uploadDocument(type: 'SIP', bytes: [1, 2, 3], filename: 'sip.pdf');
+    expect(seen.method, 'POST');
+    expect(seen.url.path, '/api/v1/midwife/documents');
+    expect(seen.headers['Authorization'], 'Bearer tok');
+    expect(seen.headers['content-type'], startsWith('multipart/form-data'));
+    expect(body, contains('name="type"'));
+    expect(body, contains('SIP'));
+    expect(body, contains('filename="sip.pdf"'));
+  });
+
+  test('422 INCOMPLETE_PROFILE membawa daftar kekurangan', () async {
+    final client = MockClient((req) async => http.Response(
+        '{"code":"INCOMPLETE_PROFILE","message":"Data atau dokumen belum lengkap.","missing":["nik","document:STR"]}',
+        422,
+        headers: _json));
+    final api = ApiClient(baseUrl: 'https://x.test/api/v1', tokens: MemoryTokenStore(), httpClient: client);
+    try {
+      await PartnerApi(api).submitVerification();
+      fail('harus melempar');
+    } on ApiException catch (e) {
+      expect(e.code, 'INCOMPLETE_PROFILE');
+      expect(e.missing, ['nik', 'document:STR']);
+    }
+  });
+
+  test('model profil mitra: NIK samaran, kelengkapan, dan status terkunci', () {
+    final p = PartnerProfileData.fromJson({
+      'verification_status': 'NEEDS_CORRECTION',
+      'nik': '************3456',
+      'sip_number': 'SIP-1',
+      'sip_issuer': 'Dinkes',
+      'sip_expires_on': '2027-12-31',
+      'practice_area': 'Lima Puluh',
+      'review_reason': 'Foto buram',
+      'documents': [
+        {'type': 'SIP', 'mime': 'application/pdf', 'size_bytes': 1000},
+        {'type': 'STR', 'mime': 'image/png', 'size_bytes': 2000},
+      ],
+    });
+    expect(p.editable, isTrue);
+    expect(p.hasProfessionalData, isTrue);
+    expect(p.missingDocuments, ['IDENTITY', 'FACE_PHOTO']);
+    expect(p.readyToSubmit, isFalse);
+    expect(p.reviewReason, 'Foto buram');
+    final locked = PartnerProfileData.fromJson({'verification_status': 'IN_REVIEW'});
+    expect(locked.editable, isFalse);
+    expect(partnerStatusLabel('ACTIVE'), 'Aktif');
+    expect(partnerStatusLabel(null), 'Belum diverifikasi');
+  });
+
+  test('penawaran mitra: urai dan susun badan permintaan', () {
+    final o = PartnerOfferings.fromJson({
+      'accepting_requests': true,
+      'service_ids': ['B', 'A'],
+      'area_ids': ['Z'],
+      'availability': [
+        {'weekday': 0, 'hours': [10, 8]},
+        {'weekday': 3, 'hours': [16]},
+      ],
+      'service_point': {'lat': 3.2, 'lng': 99.5, 'radius_km': 15},
+    });
+    expect(o.totalSlots, 3);
+    expect(o.servicePoint?.radiusKm, 15);
+    final json = o.copyWith(availability: {
+      ...o.availability,
+      5: <int>{}, // hari kosong tidak boleh terkirim
+    }).toJson();
+    expect(json['service_ids'], ['A', 'B']);
+    expect(json['availability'], [
+      {'weekday': 0, 'hours': [8, 10]},
+      {'weekday': 3, 'hours': [16]},
+    ]);
+    expect(json['service_point'], {'lat': 3.2, 'lng': 99.5, 'radius_km': 15});
+    expect(const PartnerOfferings().toJson()['service_point'], isNull);
+    expect(partnerWeekdays.first.name, 'Senin');
+    expect(partnerWeekdays.first.weekday, 1);
+    expect(partnerWeekdays.last.weekday, 0);
+  });
 }
