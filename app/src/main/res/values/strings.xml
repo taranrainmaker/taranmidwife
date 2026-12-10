@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TaranMidwife</string>
+    <string name="app_subtitle">Layanan Kunjungan Bidan</string>
+    <string name="emergency_banner">TaranMidwife bukan layanan gawat darurat. Jika ini keadaan darurat, jangan menunggu balasan aplikasi. Segera hubungi layanan gawat darurat atau fasilitas kesehatan terdekat.</string>
+    <string name="schedule_disclaimer">Jadwal belum final sampai dikonfirmasi oleh tim kami.</string>
+    <string name="privacy_notice_docs">Dokumen hanya dilihat tim verifikasi dan disimpan secara privat. Jangan mengambil tangkapan layar.</string>
+    <string name="earnings_inactive">Menu Pendapatan belum diaktifkan. Pencatatan dan pencairan pendapatan akan tersedia setelah integrasi pembayaran resmi diaktifkan.</string>
+</resources>

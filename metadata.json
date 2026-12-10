@@ -1,0 +1,6 @@
+{
+  "name": "TaranMidwife",
+  "description": "Platform digital pencarian dan pemesanan layanan bidan kunjungan rumah untuk pasien dan mitra bidan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
